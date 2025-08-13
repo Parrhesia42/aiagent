@@ -1,23 +1,28 @@
 import os
 
 def get_files_info(working_directory, directory="."):
+    
+
+        
+    full_path = os.path.join(working_directory, directory)
+    abs_working_dir = os.path.abspath(working_directory)
+    target_dir = os.path.abspath(full_path)
+
+    if not target_dir.startswith(abs_working_dir):
+        return f'Error: Cannot list "{directory}" as it is outside the permitted working directory'
+    if not os.path.isdir(target_dir):
+        return f'Error: "{directory}" is not a directory'
+    
     try:
-
-        result = f"Result for '{directory}' directory:\n"
-        full_path = os.path.join(working_directory, directory)
-        abs_working_path = os.path.abspath(working_directory)
-        abs_full_path_dir = os.path.abspath(full_path)
-
-        if not abs_full_path_dir.startswith(abs_working_path):
-            return f'Error: Cannot list "{directory}" as it is outside the permitted working directory'
-        if not os.path.isdir(full_path):
-            return f'Error: "{directory}" is not a directory'
-        for item in os.listdir(full_path):
-            temp_path = os.path.join(full_path, item)
+        files_info = []
+        for item in os.listdir(target_dir):
+            temp_path = os.path.join(target_dir, item)
             item_size = os.path.getsize(temp_path)
             is_dir = os.path.isdir(temp_path)
-            result += f'- {item}: file_size={item_size} bytes, is_dir={is_dir}\n'
-        return result
+            files_info.append(
+                 f'- {item}: file_size={item_size} bytes, is_dir={is_dir}'
+            )
+        return "\n".join(files_info)
 
     except Exception as e:
         return f'Error: {e}'
