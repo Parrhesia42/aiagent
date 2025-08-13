@@ -17,9 +17,10 @@ def get_file_content(working_directory, file_path):
             file_content_string = f.read(MAX_CHARS)
         
         file_size = os.stat(abs_file_path).st_size
-    except Exception as e:
-        return f'Error: {e}'
+
+        if file_size > MAX_CHARS:
+            return file_content_string + f'[...File "{file_path}" truncated at {MAX_CHARS} characters]'
+        return file_content_string
     
-    if file_size > MAX_CHARS:
-        return file_content_string + f'[... File "{file_path}" truncated at {MAX_CHARS} characters]'
-    return file_content_string
+    except Exception as e:
+        return f'Error reading file "{file_path}": {e}'
